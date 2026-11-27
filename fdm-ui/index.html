@@ -1,0 +1,155 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>DepositTrack - 定存管家</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        flyme: {
+                            blue: '#0C6B4E',
+                            bg: '#F6F4EF',
+                            darkBg: '#0E0F0D',
+                            card: '#FFFFFF',
+                            darkCard: '#1A1C1A',
+                            text: '#171512',
+                            darkText: '#F2EFE9',
+                            secondary: '#8A8378',
+                            darkSecondary: '#8A8578',
+                            border: '#E9E4D8'
+                        },
+                        gold: {
+                            DEFAULT: '#C19A3D',
+                            light: '#D9BC6A',
+                            bright: '#E8CE8F',
+                            soft: '#F5ECD4'
+                        }
+                    },
+                    borderRadius: {
+                        'flyme': '24px',
+                        'flyme-sm': '20px',
+                        'hero': '28px'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            /* 关键：禁止系统默认的触底/触顶回弹效果和下拉刷新 */
+            overscroll-behavior: none;
+            overflow: hidden;
+        }
+        body {
+            background-color: #F6F4EF;
+            color: #171512;
+            -webkit-tap-highlight-color: transparent;
+            font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            letter-spacing: -0.01em;
+            transition: background-color 0.3s ease;
+        }
+        .dark body {
+            background-color: #0E0F0D;
+            color: #F2EFE9;
+        }
+        #root {
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            position: fixed;
+            top: 0;
+            left: 0;
+        }
+        /* 隐藏滚动条 */
+        ::-webkit-scrollbar {
+            display: none;
+        }
+        .flyme-shadow {
+            box-shadow: 0 8px 24px rgba(23, 21, 18, 0.05);
+        }
+        .dark .flyme-shadow {
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+        }
+        /* 衬线大数字（总资产 / 关键金额） */
+        .num-display {
+            font-family: 'Songti SC', 'Noto Serif SC', 'Songti TC', serif;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 0.01em;
+        }
+        /* 墨黑总资产卡：金色径向光晕 */
+        .asset-hero {
+            background: #121310;
+            position: relative;
+        }
+        .asset-hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(120% 90% at 85% -10%, rgba(193, 154, 61, 0.30), transparent 55%),
+                radial-gradient(80% 70% at 0% 110%, rgba(12, 107, 78, 0.28), transparent 60%);
+            pointer-events: none;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-flyme {
+            animation: fadeIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* 移除图表点击时的黑框 (Focus Ring) - 终极增强版 */
+        /* 针对 Recharts 内部所有可能获得焦点的元素进行全局覆盖 */
+        .recharts-wrapper *,
+        .recharts-wrapper *:focus,
+        .recharts-wrapper *:active,
+        .recharts-wrapper *:focus-visible,
+        .recharts-surface,
+        .recharts-surface *,
+        svg,
+        svg * {
+            outline: none !important;
+            box-shadow: none !important;
+            border: none !important;
+            -webkit-tap-highlight-color: transparent !important;
+            -webkit-focus-ring-color: transparent !important;
+        }
+
+        /* 针对柱状图点击时可能出现的 active 状态框和阴影 */
+        .recharts-active-dot, 
+        .recharts-bar-cursor,
+        .recharts-rectangle.recharts-bar-rectangle:focus,
+        .recharts-rectangle.recharts-bar-rectangle:active {
+            outline: none !important;
+            pointer-events: none;
+        }
+    </style>
+
+<script type="importmap">
+{
+  "imports": {
+    "react/": "https://esm.sh/react@^19.2.3/",
+    "react": "https://esm.sh/react@^19.2.3",
+    "@google/genai": "https://esm.sh/@google/genai@^1.38.0",
+    "recharts": "https://esm.sh/recharts@^3.7.0",
+    "lucide-react": "https://esm.sh/lucide-react@^0.563.0",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.3/"
+  }
+}
+</script>
+  <script type="module" crossorigin src="./assets/index-1aEIgYTj.js"></script>
+</head>
+<body>
+    <div id="root"></div>
+</body>
+</html>
