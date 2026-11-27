@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#a61e1e">
+<link rel="apple-touch-icon" href="./icon-192.png">
+
+<title>银行定期存款记录 · 独立版</title>
+<style>
+:root{--red:#a61e1e;--red2:#c62828;--red-soft:#fdf0ef;--bg:#f6f6f4;--card:#fff;--text:#1a1a1a;--muted:#6b7280;--line:#e7e5e0;--green:#15803d;--amber:#b45309;--gold:#92400e;--radius:14px}
+@media(prefers-color-scheme:dark){:root{--bg:#131313;--card:#1e1e1e;--text:#f3f4f6;--muted:#9ca3af;--line:#2e2e2e;--red-soft:#2a1717}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px 96px}
+.top{background:var(--red);color:#fff;margin:0 -16px;padding:20px 20px 18px}
+.top h1{font-size:22px;margin:0 0 4px;letter-spacing:.02em}.top p{margin:0;opacity:.85;font-size:13px}
+.summary{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;margin-top:16px}
+@media(min-width:720px){.summary{grid-template-columns:2fr 1fr 1fr 1fr 1fr}}
+.slabel{font-size:12px;opacity:.85}.sbig{font-size:28px;font-weight:800;line-height:1.1;margin-top:4px;word-break:break-all}.snum{font-size:19px;font-weight:700;margin-top:4px}
+.tabs{display:flex;gap:8px;margin:16px 0 12px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:var(--card);color:var(--text);padding:10px 16px;border-radius:999px;min-height:40px;font-weight:600}
+.tab.active{background:var(--red);color:#fff;border-color:var(--red)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.toolbar input,.toolbar select{flex:1;min-width:140px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);min-height:44px}
+.btn{border:0;border-radius:10px;padding:11px 16px;min-height:44px;font-weight:700}
+.btn-primary{background:var(--red);color:#fff}.btn-ghost{background:var(--card);border:1px solid var(--line);color:var(--text)}.btn-danger{background:#fff1f1;color:#b91c1c;border:1px solid #fecaca}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.dep-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.dep-title{font-weight:800;font-size:16px;line-height:1.35}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:3px 7px;border-radius:999px;background:var(--red-soft);color:var(--red);margin-left:6px;vertical-align:middle}
+.amount{font-weight:800;font-size:17px;white-space:nowrap}
+.meta{color:var(--muted);font-size:13px;margin-top:5px;line-height:1.6}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin-top:10px;font-size:13px}
+@media(min-width:640px){.grid2{grid-template-columns:repeat(4,1fr)}}
+.grid2 b{display:block;font-size:14px;margin-top:2px}
+.progress{height:7px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:12px}.progress i{display:block;height:100%;background:var(--red2)}
+.remain{font-weight:800}.remain.ok{color:var(--green)}.remain.soon{color:var(--amber)}.remain.over{color:#dc2626}
+.actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.actions button{min-height:38px;padding:8px 13px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text);font-weight:600}
+.empty{text-align:center;padding:44px 18px;color:var(--muted)}.empty strong{display:block;color:var(--text);font-size:18px;margin-bottom:8px}
+.fab{position:fixed;right:18px;bottom:20px;z-index:30;background:var(--red);color:#fff;border:0;border-radius:999px;padding:14px 20px;min-height:52px;font-weight:800;box-shadow:0 10px 24px rgba(0,0,0,.22);font-size:16px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;display:none;align-items:flex-end;justify-content:center}
+.modal.open{display:flex}
+.sheet{background:var(--card);width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:20px 18px 28px}
+@media(min-width:720px){.modal{align-items:center}.sheet{border-radius:18px}}
+.sheet h2{margin:0 0 6px;font-size:20px}.sheet p.hint{margin:0 0 14px;color:var(--muted);font-size:13px;line-height:1.6}
+.field{margin-bottom:13px}.field label{display:block;font-weight:700;font-size:13px;margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);min-height:46px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--text);padding:8px 11px;border-radius:999px;min-height:38px;font-size:13px;font-weight:600}
+.chip.sel{background:var(--red);color:#fff;border-color:var(--red)}
+.preview{background:var(--red-soft);border-radius:12px;padding:13px 14px;font-size:14px;line-height:1.8}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(min-width:720px){.stat-grid{grid-template-columns:repeat(4,1fr)}}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}.stat span{color:var(--muted);font-size:12px}.stat strong{display:block;font-size:19px;margin-top:5px}
+.bar-row{display:grid;grid-template-columns:110px 1fr 92px;gap:10px;align-items:center;font-size:13px;margin:9px 0}.bar{height:9px;background:var(--line);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--red2)}
+.filebox{border:1.5px dashed var(--line);border-radius:12px;padding:16px;text-align:center;color:var(--muted);font-size:13px;line-height:1.7}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:86px;background:#111;color:#fff;padding:11px 16px;border-radius:999px;font-size:14px;z-index:80;display:none;max-width:90vw;text-align:center}.toast.show{display:block}
+.codebox{background:#111827;color:#e5e7eb;border-radius:12px;padding:14px;font-size:12.5px;line-height:1.7;overflow:auto;white-space:pre-wrap;word-break:break-all}
+.small{font-size:13px;color:var(--muted);line-height:1.7} a{color:var(--red)}
+.kbd{display:inline-block;background:var(--line);padding:1px 6px;border-radius:6px;font-size:12px}
+.view{display:none}.view.active{display:block}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top">
+<h1>全部资产 <span id="countLabel">(0)</span></h1>
+<p>定期 · 活期 · 智能存款 &nbsp;·&nbsp; 到期天数按今天 <span id="todayLabel"></span> 自动更新</p>
+<div class="summary">
+<div><div class="slabel">资产总额（本金）</div><div class="sbig" id="sumTotal">¥0</div></div>
+<div><div class="slabel">年化收益（一年利息）</div><div class="snum" id="sumAnnual">¥0</div></div>
+<div><div class="slabel">日均收益</div><div class="snum" id="sumDaily">¥0.00</div></div>
+<div><div class="slabel">加权年化收益率</div><div class="snum" id="sumYield">0.00%</div></div>
+<div><div class="slabel">到期可取（含息）</div><div class="snum" id="sumMaturity">¥0</div></div>
+</div>
+</div>
+
+<nav class="tabs" aria-label="视图">
+<button class="tab active" data-view="home">首页 · 资产</button>
+<button class="tab" data-view="stats">统计</button>
+<button class="tab" data-view="data">数据 · 备份</button>
+<button class="tab" data-view="source">源码 · 打包 APK / EXE</button>
+</nav>
+
+<!-- HOME -->
+<section id="view-home" class="view active">
+<div class="toolbar">
+<input id="search" type="search" placeholder="搜索银行 / 产品 / 备注">
+<select id="filterType"><option value="">全部类型</option><option>定期存款</option><option>活期存款</option><option>智能存款</option><option>网上银行活期</option></select>
+<select id="sortBy"><option value="maturity">按到期日：近 → 远</option><option value="principalDesc">按金额：大 → 小</option><option value="rateDesc">按利率：高 → 低</option><option value="remainAsc">按剩余天数：少 → 多</option></select>
+<button class="btn btn-primary" id="addBtnTop">＋ 添加一笔</button>
+</div>
+<div id="list"></div>
+<div id="empty" class="card empty" style="display:none"><strong>还没有存款记录</strong>点「添加一笔」，选银行、填本金、年利率、起存日和存期，到期日、利息、剩余天数都会自动算好。<br><br><button class="btn btn-primary" onclick="openForm()">添加第一笔</button></div>
+</section>
+
+<!-- STATS -->
+<section id="view-stats" class="view">
+<div class="stat-grid" id="statGrid"></div>
+<div class="card" style="margin-top:12px"><h3 style="margin:0 0 8px">按银行分布</h3><div id="byBank"></div></div>
+<div class="card"><h3 style="margin:0 0 8px">最近到期（前 5 笔）</h3><div id="nearest"></div></div>
+<div class="card"><h3 style="margin:0 0 8px">怎么算的</h3><p class="small">利息 = 本金 × 年利率 × 实际天数 ÷ 365。实际天数 = 到期日 − 起存日。到期日按存期自动推算：按月存期加月份，按天存期（7 天）加天数。年化收益 = 每笔本金 × 年利率之和；日均收益 = 年化收益 ÷ 365；加权年化收益率 = 年化收益 ÷ 资产总额。</p></div>
+</section>
+
+<!-- DATA -->
+<section id="view-data" class="view">
+<div class="card"><h3 style="margin:0 0 8px">备份 / 恢复 · 导入 / 导出</h3>
+<p class="small">数据只存在这台设备上（独立版离线存储）。换手机 / 换电脑前，先导出 JSON 备份保存好，再在新设备导入恢复。建议每次新增后都备份一份。</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+<button class="btn btn-primary" id="exportJson">⬇ 导出 JSON 备份</button>
+<button class="btn btn-ghost" id="exportCsv">⬇ 导出 CSV 明细</button>
+<button class="btn btn-ghost" id="exportCsv2">导出 Excel 可打开的 CSV</button>
+</div>
+<div class="filebox" style="margin-top:14px">导入备份文件（.json）<br><input type="file" id="importFile" accept=".json,application/json" style="margin-top:10px;min-height:44px"></div>
+<div id="importPanel" style="display:none;margin-top:12px" class="preview"></div>
+<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-danger" id="clearAll">清空全部记录</button></div>
+<div id="clearPanel" style="display:none;margin-top:10px" class="preview"></div>
+</div>
+<div class="card"><h3 style="margin:0 0 8px">自定义银行</h3><p class="small">在添加表单里输入新银行名并保存，就会自动加入常用列表，下次一键就能选。这里可以删除自定义银行。</p><div id="customBankList" class="chips" style="margin-top:10px"></div></div>
+</section>
+
+<!-- SOURCE -->
+<section id="view-source" class="view">
+<div class="card">
+<h3 style="margin:0 0 8px;font-size:18px">独立源代码版 · 自己打包 APK 和 EXE</h3>
+<p class="small">这个页面本身就是完整独立版：一个 <span class="kbd">index.html</span> 文件，包含全部功能，不依赖服务器，断网也能用。把源码下载下来，按下面步骤打包即可。你现在在这页添加的数据存在当前设备里，打包前记得先在「数据 · 备份」里导出 JSON，打包后的 App 里再导入恢复。</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+<button class="btn btn-primary" id="dlHtml">⬇ 下载独立版源码 index.html</button>
+<button class="btn btn-ghost" id="dlReadme">⬇ 下载打包说明 README.txt</button>
+<button class="btn btn-ghost" id="dlCap">⬇ 下载 Capacitor 配置（打 APK）</button>
+<button class="btn btn-ghost" id="dlElectron">⬇ 下载 Electron 配置（打 EXE）</button>
+</div>
+<p class="small" style="margin-top:12px">下载后你会得到 4 个文件。最省事的路线：APK 用 PWABuilder 在线打包（不用装开发环境）；EXE 把 index.html 放进 Electron 项目里执行打包命令。下面每一步都写清楚了，照着做就行。</p>
+</div>
+
+<div class="card"><h3 style="margin:0 0 10px">📱 打包成 APK（安卓）— 两种方法</h3>
+<p class="small"><b>方法 A · 最简单（推荐，PWABuilder 在线打包）：</b><br>1. 把下载的 index.html 放到一个能公网访问的地方（或用打包说明里的本地方式）；<br>2. 打开 <b>pwa builder</b> 网站，输入网址，它会自动检测并生成 APK / AAB 安装包，直接下载安装到手机。<br><br><b>方法 B · Capacitor（专业版，可上架应用商店）：</b></p>
+<div class="codebox">npm install -g @capacitor/cli
+mkdir deposit-app &amp;&amp; cd deposit-app
+# 把 index.html 放进 www 文件夹，把 capacitor.config.json 放到根目录
+npm init -y
+npm install @capacitor/core @capacitor/android
+npx cap add android
+npx cap sync
+npx cap open android
+# 在 Android Studio 里点 Build → Build APK(s)，生成的 APK 在
+# android/app/build/outputs/apk/debug/ 里</div>
+<p class="small" style="margin-top:10px">需要电脑装 Node.js 和 Android Studio。第一次打包约 15–30 分钟。</p>
+</div>
+
+<div class="card"><h3 style="margin:0 0 10px">💻 打包成 EXE（Windows）</h3>
+<p class="small"><b>用 Electron 打包：</b>下载上面的 Electron 配置包（里面有 package.json 和 main.js 的完整内容说明），按下面做：</p>
+<div class="codebox">mkdir deposit-app &amp;&amp; cd deposit-app
+# 把 index.html、package.json、main.js 放在同一文件夹
+npm install
+npm run dist
+# 生成的 EXE 在 dist 文件夹里，双击就能打开，像普通软件一样用</div>
+<p class="small" style="margin-top:10px"><b>更轻量的替代：</b>也可以直接把 index.html 用 Chrome / Edge 打开 → 菜单 →「另存为应用 / 安装应用」，桌面就会多一个图标，点开和 EXE 几乎一样，不用打包。</p>
+</div>
+
+<div class="card"><h3 style="margin:0 0 8px">打包前检查清单</h3>
+<p class="small">✓ 先导出一份 JSON 备份 &nbsp; ✓ index.html 单独双击能打开、能添加记录 &nbsp; ✓ 手机和电脑各试一次导入恢复 &nbsp; ✓ APK 安装后断网打开一次确认离线可用。源码你可以自由修改银行列表、颜色和标题，改完重新打包即可。</p>
+</div>
+</section>
+</div>
+
+<button class="fab" id="fab">＋ 添加存款</button>
+
+<!-- FORM MODAL -->
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+<div class="sheet">
+<h2 id="formTitle">添加一笔存款</h2>
+<p class="hint">选银行 → 填本金、利率、起存日、存期，到期日和利息自动算。活期选「网上银行活期」就有 7 天 / 1 个月 / 3 个月 / 1 年。</p>
+<form id="form">
+<input type="hidden" id="fId">
+<div class="field"><label>银行（点选常用，或在下面输入自定义）</label><div class="chips" id="bankChips"></div>
+<input id="fBank" placeholder="例如：客商银行，或输入其他银行名字" style="margin-top:9px" required></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+<div class="field"><label>存款类型</label><select id="fType"><option>定期存款</option><option>活期存款</option><option>智能存款</option><option>网上银行活期</option></select></div>
+<div class="field"><label>产品名称（可选）</label><input id="fProduct" placeholder="如：智能存款 / 大额存单"></div>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+<div class="field"><label>本金（元）*</label><input id="fPrincipal" type="number" min="0" step="0.01" placeholder="如 400000" required></div>
+<div class="field"><label>年利率 % *</label><input id="fRate" type="number" min="0" step="0.01" placeholder="如 2.60" required></div>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+<div class="field"><label>起存日 *</label><input id="fStart" type="date" required></div>
+<div class="field"><label>存期 *</label><select id="fTerm"></select></div>
+</div>
+<div class="preview" id="preview">填好本金、利率、起存日和存期，这里会显示到期日、利息和到期可取金额。</div>
+<div class="field" style="margin-top:13px"><label>备注（可选）</label><textarea id="fNote" rows="2" placeholder="如：手机银行办理、自动转存"></textarea></div>
+<label style="display:flex;gap:8px;align-items:center;min-height:40px;font-size:14px"><input type="checkbox" id="fSaveBank" checked style="width:20px;height:20px"> 把这个银行保存到常用列表（自定义银行时）</label>
+<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+<button type="submit" class="btn btn-primary" style="flex:1">保存这笔存款</button>
+<button type="button" class="btn btn-ghost" id="cancelBtn">取消</button>
+</div>
+<div id="delWrap" style="display:none;margin-top:10px"><button type="button" class="btn btn-danger" id="deleteBtn" style="width:100%">删除这笔记录</button><div id="delPanel" style="display:none;margin-top:8px" class="preview"></div></div>
+</form>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var PRESET_BANKS=["客商银行","富民银行","华夏银行","北京中关村银行","光大银行","日照银行","辽沈银行","阜新银行","齐商银行","营口银行","盘锦银行","渤海银行","南京银行","苏州银行","廊坊银行","天津银行","北京银行","工商银行","农业银行","中国银行","建设银行","交通银行","邮储银行","招商银行","兴业银行","浦发银行","中信银行","民生银行","平安银行","宁波银行","上海银行","江苏银行","杭州银行","微众银行","网商银行"];
+var FIXED_TERMS=[{label:"3个月",months:3},{label:"6个月",months:6},{label:"1年",months:12},{label:"2年",months:24},{label:"3年",months:36},{label:"5年",months:60}];
+var DEMAND_TERMS=[{label:"7天",days:7},{label:"1个月",months:1},{label:"3个月",months:3},{label:"1年",months:12}];
+var LS_KEY="deposit-standalone-v1", LS_BANK="deposit-custom-banks-v1";
+var deposits=[], customBanks=[], pendingImport=null, lastDayKey="";
+function $(id){return document.getElementById(id)}
+function load(){try{deposits=JSON.parse(localStorage.getItem(LS_KEY)||"[]");if(!Array.isArray(deposits))deposits=[]}catch(e){deposits=[]} try{customBanks=JSON.parse(localStorage.getItem(LS_BANK)||"[]")}catch(e){customBanks=[]}}
+function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(deposits));localStorage.setItem(LS_BANK,JSON.stringify(customBanks))}catch(e){showToast("保存失败，请导出备份")}}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function parseD(s){return new Date(s+"T00:00:00")}
+function fmtD(d){var y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),da=String(d.getDate()).padStart(2,"0");return y+"-"+m+"-"+da}
+function todayStr(){return fmtD(new Date())}
+function addMonths(date,months){var d=new Date(date.getTime());var day=d.getDate();d.setMonth(d.getMonth()+months);if(d.getDate()<day)d.setDate(0);return d}
+function diffDays(a,b){return Math.round((parseD(b)-parseD(a))/86400000)}
+function money(n){return "¥"+Math.round(n).toLocaleString("zh-CN")}
+function money2(n){return "¥"+Number(n).toLocaleString("zh-CN",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function calc(dep){
+var start=parseD(dep.start); var mat;
+if(dep.termDays){mat=new Date(start.getTime()+dep.termDays*86400000)}else{mat=addMonths(start,dep.termMonths||12)}
+var matStr=fmtD(mat); var totalDays=Math.max(0,diffDays(dep.start,matStr));
+var interest=dep.principal*(dep.rate/100)*totalDays/365;
+var remain=diffDays(todayStr(),matStr);
+var elapsed=Math.min(totalDays,Math.max(0,diffDays(dep.start,todayStr())));
+var accrued=dep.principal*(dep.rate/100)*elapsed/365;
+var progress=totalDays?Math.min(100,Math.round(elapsed/totalDays*100)):0;
+return {maturity:matStr,totalDays:totalDays,interest:interest,total:dep.principal+interest,remain:remain,elapsed:elapsed,accrued:accrued,progress:progress};
+}
+function allBanks(){var s=PRESET_BANKS.slice();customBanks.forEach(function(b){if(s.indexOf(b)<0)s.push(b)});return s}
+function showToast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(function(){t.classList.remove("show")},2600)}
+function esc(s){return String(s||"").replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+
+function render(){
+$("todayLabel").textContent=todayStr(); lastDayKey=todayStr();
+var total=0,annual=0,matSum=0;
+deposits.forEach(function(d){var c=calc(d);total+=+d.principal;annual+=+d.principal*(+d.rate/100);matSum+=c.total});
+$("sumTotal").textContent=money(total); $("sumAnnual").textContent=money(annual);
+$("sumDaily").textContent=money2(annual/365); $("sumYield").textContent=(total?(annual/total*100):0).toFixed(2)+"%";
+$("sumMaturity").textContent=money(matSum); $("countLabel").textContent="("+deposits.length+")";
+// list
+var q=($("search").value||"").trim().toLowerCase(), ft=$("filterType").value, sort=$("sortBy").value;
+var rows=deposits.filter(function(d){if(ft&&d.type!==ft)return false; if(q&&(d.bank+d.product+d.note+d.type).toLowerCase().indexOf(q)<0)return false; return true});
+rows.sort(function(a,b){var ca=calc(a),cb=calc(b); if(sort==="principalDesc")return b.principal-a.principal; if(sort==="rateDesc")return b.rate-a.rate; if(sort==="remainAsc")return ca.remain-cb.remain; return ca.maturity<cb.maturity?-1:1});
+var list=$("list"); list.innerHTML="";
+$("empty").style.display=deposits.length?"none":"block";
+if(deposits.length&&!rows.length)list.innerHTML='<div class="card empty"><strong>没有符合条件的记录</strong>换个关键词或类型试试。</div>';
+rows.forEach(function(d){
+var c=calc(d); var cls=c.remain<0?"over":(c.remain<=30?"soon":"ok");
+var remainTxt=c.remain<0?("已到期 "+Math.abs(c.remain)+" 天"):(c.remain===0?"今天到期":("还剩 "+c.remain+" 天"));
+var div=document.createElement("div"); div.className="card";
+div.innerHTML='<div class="dep-head"><div><div class="dep-title">'+esc(d.bank)+(d.product?' · '+esc(d.product):'')+'<span class="badge">'+esc(d.type)+'</span></div><div class="meta">起存 '+esc(d.start)+' · 存期 '+esc(d.termLabel)+' · 到期 '+c.maturity+'</div></div><div class="amount">'+money(d.principal)+'</div></div>'
++'<div class="grid2"><div>年利率<b>'+Number(d.rate).toFixed(2)+'%</b></div><div>实际天数<b>'+c.totalDays+' 天</b></div><div>预计利息<b>'+money(c.interest)+'</b></div><div>到期可取<b>'+money(c.total)+'</b></div><div>已存 / 已产生利息<b>'+c.elapsed+' 天 · '+money(c.accrued)+'</b></div><div>剩余天数<b class="remain '+cls+'">'+remainTxt+'</b></div></div>'
++'<div class="progress"><i style="width:'+c.progress+'%"></i></div>'
++(d.note?'<div class="meta">备注：'+esc(d.note)+'</div>':'')
++'<div class="actions"><button data-edit="'+d.id+'">✏️ 编辑</button><button data-del="'+d.id+'">删除</button></div>';
+list.appendChild(div);
+});
+list.querySelectorAll("[data-edit]").forEach(function(b){b.onclick=function(){openForm(b.getAttribute("data-edit"))}});
+list.querySelectorAll("[data-del]").forEach(function(b){b.onclick=function(){openForm(b.getAttribute("data-del"))}});
+// stats
+var active=deposits.filter(function(d){return calc(d).remain>=0}).length;
+$("statGrid").innerHTML=[["资产总额",money(total)],["年化收益",money(annual)],["日均收益",money2(annual/365)],["加权年化收益率",(total?(annual/total*100):0).toFixed(2)+" %"],["存款笔数",deposits.length+" 笔"],["未到期",active+" 笔"],["已到期",(deposits.length-active)+" 笔"],["预计总利息",money(deposits.reduce(function(s,d){return s+calc(d).interest},0))]].map(function(x){return '<div class="stat"><span>'+x[0]+'</span><strong>'+x[1]+'</strong></div>'}).join("");
+var by={}; deposits.forEach(function(d){by[d.bank]=(by[d.bank]||0)+ +d.principal});
+var entries=Object.keys(by).map(function(k){return [k,by[k]]}).sort(function(a,b){return b[1]-a[1]});
+$("byBank").innerHTML=entries.length?entries.map(function(e){var pct=total?Math.round(e[1]/total*1000)/10:0;return '<div class="bar-row"><span>'+esc(e[0])+'</span><span class="bar"><i style="width:'+pct+'%"></i></span><span style="text-align:right">'+money(e[1])+' · '+pct+'%</span></div>'}).join(""):'<p class="small">暂无数据</p>';
+var near=deposits.slice().sort(function(a,b){return calc(a).remain-calc(b).remain}).slice(0,5);
+$("nearest").innerHTML=near.length?near.map(function(d){var c=calc(d);return '<div class="bar-row" style="grid-template-columns:1fr auto"><span>'+esc(d.bank)+' · '+esc(d.termLabel)+' · '+c.maturity+'</span><b class="'+(c.remain<0?'remain over':'remain ok')+'">'+(c.remain<0?'已到期 '+Math.abs(c.remain)+' 天':'还剩 '+c.remain+' 天')+'</b></div>'}).join(""):'<p class="small">暂无数据</p>';
+// custom banks
+$("customBankList").innerHTML=customBanks.length?customBanks.map(function(b){return '<span class="chip">'+esc(b)+' <button data-rmbank="'+esc(b)+'" style="border:0;background:transparent;color:inherit;font-weight:800;min-height:32px;min-width:32px">✕</button></span>'}).join(""):'<span class="small">暂无自定义银行</span>';
+$("customBankList").querySelectorAll("[data-rmbank]").forEach(function(b){b.onclick=function(){customBanks=customBanks.filter(function(x){return x!==b.getAttribute("data-rmbank")});save();render();renderBankChips()}});
+}
+
+// FORM
+function termsFor(type){return (type==="网上银行活期"||type==="活期存款")?DEMAND_TERMS:FIXED_TERMS}
+function fillTerms(){var t=termsFor($("fType").value);$("fTerm").innerHTML=t.map(function(x,i){return '<option value="'+i+'">'+x.label+'</option>'}).join("");updatePreview()}
+function renderBankChips(){var cur=$("fBank").value;$("bankChips").innerHTML=allBanks().map(function(b){return '<button type="button" class="chip'+(b===cur?' sel':'')+'" data-bank="'+esc(b)+'">'+esc(b)+'</button>'}).join("");$("bankChips").querySelectorAll("[data-bank]").forEach(function(el){el.onclick=function(){$("fBank").value=el.getAttribute("data-bank");renderBankChips()}})}
+function currentTerm(){var t=termsFor($("fType").value);return t[+$("fTerm").value]||t[0]}
+function updatePreview(){
+var p=parseFloat($("fPrincipal").value),r=parseFloat($("fRate").value),s=$("fStart").value,t=currentTerm();
+if(!p||isNaN(r)||!s||!t){$("preview").textContent="填好本金、利率、起存日和存期，这里会显示到期日、利息和到期可取金额。";return}
+var tmp={principal:p,rate:r,start:s,termMonths:t.months||0,termDays:t.days||0,termLabel:t.label};var c=calc(tmp);
+$("preview").innerHTML="到期日：<b>"+c.maturity+"</b> · 实际天数：<b>"+c.totalDays+" 天</b> · 还剩：<b>"+c.remain+" 天</b><br>预计利息：<b>"+money2(c.interest)+"</b> · 到期可取：<b>"+money2(c.total)+"</b>";
+}
+function openForm(id){
+$("form").reset(); $("fId").value=id||""; $("fStart").value=todayStr(); $("delWrap").style.display=id?"block":"none"; $("delPanel").style.display="none";
+if(id){var d=deposits.find(function(x){return x.id===id}); if(!d)return; $("formTitle").textContent="编辑存款"; $("fBank").value=d.bank;$("fType").value=d.type;$("fProduct").value=d.product||"";$("fPrincipal").value=d.principal;$("fRate").value=d.rate;$("fStart").value=d.start;
+fillTerms(); var ts=termsFor(d.type); var idx=ts.findIndex(function(t){return t.label===d.termLabel}); $("fTerm").value=idx>=0?idx:0; $("fNote").value=d.note||"";
+} else {$("formTitle").textContent="添加一笔存款"; fillTerms()}
+renderBankChips(); updatePreview(); $("modal").classList.add("open");
+}
+function closeForm(){$("modal").classList.remove("open")}
+$("fType").addEventListener("change",fillTerms);
+["fPrincipal","fRate","fStart","fTerm"].forEach(function(id){$(id).addEventListener("input",updatePreview);$(id).addEventListener("change",updatePreview)});
+$("fBank").addEventListener("input",renderBankChips);
+$("form").addEventListener("submit",function(e){e.preventDefault();
+var bank=$("fBank").value.trim(); if(!bank){showToast("请选择或输入银行");return}
+var t=currentTerm(); var id=$("fId").value||uid();
+var obj={id:id,bank:bank,type:$("fType").value,product:$("fProduct").value.trim(),principal:parseFloat($("fPrincipal").value),rate:parseFloat($("fRate").value),start:$("fStart").value,termLabel:t.label,termMonths:t.months||0,termDays:t.days||0,note:$("fNote").value.trim()};
+if(!obj.principal||isNaN(obj.rate)||!obj.start){showToast("请把本金、利率、起存日填完整");return}
+if($("fSaveBank").checked&&PRESET_BANKS.indexOf(bank)<0&&customBanks.indexOf(bank)<0)customBanks.push(bank);
+var ix=deposits.findIndex(function(x){return x.id===id}); if(ix>=0)deposits[ix]=obj;else deposits.push(obj);
+save();render();renderBankChips();closeForm();showToast("已保存");
+});
+$("deleteBtn").onclick=function(){$("delPanel").style.display="block";$("delPanel").innerHTML='确认删除这笔记录？此操作不可恢复（建议先导出备份）。<div style="margin-top:10px;display:flex;gap:8px"><button type="button" class="btn btn-danger" id="confirmDel">确认删除</button><button type="button" class="btn btn-ghost" id="cancelDel">取消</button></div>';
+$("confirmDel").onclick=function(){deposits=deposits.filter(function(x){return x.id!==$("fId").value});save();render();closeForm();showToast("已删除")};
+$("cancelDel").onclick=function(){$("delPanel").style.display="none"}};
+$("cancelBtn").onclick=closeForm; $("modal").addEventListener("click",function(e){if(e.target===$("modal"))closeForm()});
+$("addBtnTop").onclick=function(){openForm()}; $("fab").onclick=function(){openForm()};
+$("search").addEventListener("input",render); $("filterType").addEventListener("change",render); $("sortBy").addEventListener("change",render);
+document.querySelectorAll(".tab").forEach(function(t){t.onclick=function(){document.querySelectorAll(".tab").forEach(function(x){x.classList.remove("active")});t.classList.add("active");document.querySelectorAll(".view").forEach(function(v){v.classList.remove("active")});$("view-"+t.getAttribute("data-view")).classList.add("active");$("fab").style.display=t.getAttribute("data-view")==="home"?"block":"none"}});
+
+// EXPORT / IMPORT
+function downloadText(name,text,mime){var b=new Blob([text],{type:mime||"text/plain;charset=utf-8"});var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},2000)}
+$("exportJson").onclick=function(){downloadText("存款备份_"+todayStr()+".json",JSON.stringify({app:"银行定期存款记录独立版",exportedAt:new Date().toISOString(),deposits:deposits,customBanks:customBanks},null,2),"application/json");showToast("备份已导出")};
+function csvText(){var head="银行,产品,类型,本金,年利率%,起存日,存期,到期日,实际天数,预计利息,到期可取,剩余天数,备注\n";var lines=deposits.map(function(d){var c=calc(d);return [d.bank,d.product||"",d.type,d.principal,d.rate,d.start,d.termLabel,c.maturity,c.totalDays,c.interest.toFixed(2),c.total.toFixed(2),c.remain,d.note||""].map(function(v){return '"'+String(v).replace(/"/g,'""')+'"'}).join(",")});return "\ufeff"+head+lines.join("\n")}
+$("exportCsv").onclick=function(){downloadText("存款明细_"+todayStr()+".csv",csvText(),"text/csv")};
+$("exportCsv2").onclick=function(){downloadText("存款明细_"+todayStr()+".csv",csvText(),"text/csv")};
+$("importFile").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var j=JSON.parse(r.result);pendingImport=Array.isArray(j)?{deposits:j,customBanks:[]}:{deposits:j.deposits||[],customBanks:j.customBanks||[]};if(!Array.isArray(pendingImport.deposits))throw 0;$("importPanel").style.display="block";$("importPanel").innerHTML="读到 <b>"+pendingImport.deposits.length+" 笔</b>记录。选择导入方式：<div style='margin-top:10px;display:flex;gap:8px;flex-wrap:wrap'><button class='btn btn-primary' id='impMerge'>合并导入（保留现有）</button><button class='btn btn-danger' id='impReplace'>覆盖恢复（替换现有）</button><button class='btn btn-ghost' id='impCancel'>取消</button></div>";
+$("impMerge").onclick=function(){var ids={};deposits.forEach(function(d){ids[d.id]=1});pendingImport.deposits.forEach(function(d){if(!ids[d.id])deposits.push(d)});(pendingImport.customBanks||[]).forEach(function(b){if(customBanks.indexOf(b)<0&&PRESET_BANKS.indexOf(b)<0)customBanks.push(b)});save();render();renderBankChips();$("importPanel").style.display="none";showToast("合并导入完成")};
+$("impReplace").onclick=function(){deposits=pendingImport.deposits;customBanks=pendingImport.customBanks||[];save();render();renderBankChips();$("importPanel").style.display="none";showToast("已恢复备份")};
+$("impCancel").onclick=function(){$("importPanel").style.display="none";pendingImport=null};
+}catch(err){showToast("文件格式不对，请选导出的 JSON 备份")}};r.readAsText(f)});
+$("clearAll").onclick=function(){$("clearPanel").style.display="block";$("clearPanel").innerHTML="确认清空全部 "+deposits.length+" 笔记录？清空前建议先导出备份。<div style='margin-top:10px;display:flex;gap:8px'><button class='btn btn-danger' id='cfClear'>确认清空</button><button class='btn btn-ghost' id='cfCancel'>取消</button></div>";$("cfClear").onclick=function(){deposits=[];save();render();$("clearPanel").style.display="none";showToast("已清空")};$("cfCancel").onclick=function(){$("clearPanel").style.display="none"}};
+
+// SOURCE DOWNLOADS
+$("dlHtml").onclick=function(){var html="<!doctype html>\n"+document.documentElement.outerHTML;downloadText("index.html",html,"text/html");showToast("源码已下载，用它就能打包")};
+$("dlReadme").onclick=function(){downloadText("README-打包说明.txt",
+"银行定期存款记录 · 独立版 打包说明\n================================\n\n文件：index.html 就是完整源码，单文件、离线可用。\n\n\n1. 把 index.html 放到可公网访问的地址\n2. 打开 PWABuilder 网站输入网址，生成 APK 下载安装\n\n\nnpm install -g @capacitor/cli\n把 index.html 放进 www/，capacitor.config.json 放根目录\nnpm init -y && npm install @capacitor/core @capacitor/android\nnpx cap add android && npx cap sync && npx cap open android\n在 Android Studio 里 Build APK\n\n\n把 index.html、package.json、main.js 放同一文件夹\nnpm install && npm run dist\n生成的 EXE 在 dist/ 里\n\n数据迁移：旧设备导出 JSON，新 App 里导入恢复。\n","text/plain");showToast("打包说明已下载")};
+$("dlCap").onclick=function(){downloadText("capacitor.config.json",JSON.stringify({appId:"com.deposit.tracker",appName:"存款记录",webDir:"www",server:{androidScheme:"https"}},null,2),"application/json");showToast("Capacitor 配置已下载")};
+$("dlElectron").onclick=function(){downloadText("electron-pack.txt","=== package.json ===\n"+JSON.stringify({name:"deposit-tracker",version:"1.0.0",main:"main.js",scripts:{start:"electron.",dist:"electron-builder"},devDependencies:{electron:"^31.0.0","electron-builder":"^24.0.0"},build:{appId:"com.deposit.tracker",productName:"存款记录",win:{target:"nsis"}}},null,2)+"\n\n=== main.js ===\nconst {app,BrowserWindow}=require('electron');const path=require('path');\nfunction createWindow(){const win=new BrowserWindow({width:1100,height:800,webPreferences:{contextIsolation:true}});win.loadFile(path.join(__dirname,'index.html'));}\napp.whenReady().then(createWindow);\napp.on('window-all-closed',()=>{if(process.platform!=='darwin')app.quit();});\n\n使用：把上面两段分别另存为 package.json 和 main.js，与 index.html 放同一文件夹，再执行 npm install && npm run dist\n","text/plain");showToast("Electron 配置已下载")};
+
+// daily auto refresh
+setInterval(function(){if(todayStr()!==lastDayKey)render()},60000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&todayStr()!==lastDayKey)render()});
+load(); render(); fillTerms();
+</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js").catch(function(){})});}</script>
+</body>
+</html>
