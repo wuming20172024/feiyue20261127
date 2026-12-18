@@ -1,9 +1,9 @@
 {
-  "contentVersion": 1,
-  "contentVersionName": "1.0",
+  "contentVersion": 2,
+  "contentVersionName": "1.1",
   "contentUrl": "https://wuming20172024.github.io/feiyue20261127/tv-games/index.html",
-  "contentSha256": "ce3577f854ece90b66e1fc2b5e6d7c5c298547a318f8a95a6491f2fa18969562",
-  "notes": "首版：12 个离线小游戏，手柄和遥控器都能玩。",
+  "contentSha256": "364b8e833504d6234765ddb5bdeda40b851a0da17cbd5c44c36abb331800cb40",
+  "notes": "新加 2 个游戏，共 14 个：坦克防线（守基地、砖墙道具、多关）和丛林突击（横版跑打、关底要塞）。手柄遥控器都能玩。",
   "apkVersionCode": 1,
   "apkVersionName": "1.0",
   "apkUrl": "",
